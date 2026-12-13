@@ -6,7 +6,7 @@ import { factCitation, type Agent } from "./types";
 export const eventsAgent: Agent = async () => {
   const events = await upcomingEvents();
   return {
-    instructions: "Analyse l’annonce brute. Extrais dans extractedPayload exactement {title, description, eventType, venue, startDate, endDate}. eventType : atelier, meetup, formation, conference ou hackathon. Fuseau Africa/Lome (UTC+00:00) ; dates ISO terminées par Z. N’invente ni année, ni heure, ni salle, ni type manquant : omets le payload et liste les informations manquantes. Le serveur vérifiera les conflits après extraction ; ne conclus jamais toi-même sur leur absence.",
+    instructions: "Assistant actif : Événements. Périmètre : prochains événements, annonces, dates et salles. Pour une simple question sur le programme, réponds avec les événements fournis, sans créer de brouillon. Pour une annonce brute, extrais dans extractedPayload exactement {title, description, eventType, venue, startDate, endDate}. eventType : atelier, meetup, formation, conference ou hackathon. Fuseau Africa/Lome (UTC+00:00) ; dates ISO terminées par Z. N’invente ni année, ni heure, ni salle, ni type manquant : omets le payload et liste les informations manquantes. Pour une demande de conflit sans salle et créneau précis, demande ces précisions en une phrase ; aucune liste globale de conflits n’est fournie. Le serveur vérifiera les conflits après extraction ; ne conclus jamais toi-même sur leur absence.",
     facts: { upcomingEvents: events, timeZone: "Africa/Lome" },
     sources: events.map((row) => factCitation(row.id, row.title, "evenement", "/dashboard?section=events")),
     missingInfo: [],
@@ -22,8 +22,8 @@ export const eventsAgent: Agent = async () => {
         ? `Chevauchement de salle détecté : ${event.venue}, du ${conflict.occupiedPeriod?.startDate.toISOString()} au ${conflict.occupiedPeriod?.endDate.toISOString()}.`
         : "Aucun chevauchement détecté pour cette salle et ce créneau à cet instant. À revérifier avant enregistrement.";
       return { ...response, extractedPayload: { ...event, timeZone: "Africa/Lome", venueConflict: conflict },
-        answer: `${response.answer}\n\nVérification SQL : ${notice}`,
-        missingInfo: [...response.missingInfo, "L’identité exacte de la salle extraite doit être confirmée ; la comparaison SQL utilise son libellé exact."] };
+        answer: `${response.answer}\n\n${notice}`,
+        missingInfo: [...response.missingInfo, "Le nom exact de la salle doit être confirmé pour vérifier sa disponibilité."] };
     },
   };
 };

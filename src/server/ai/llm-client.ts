@@ -106,9 +106,9 @@ export async function completeJson<T>(instructions: string, evidence: unknown, s
     const isResponses = config.apiFormat === "responses";
     const body = JSON.stringify(isResponses ? {
       model: config.model, instructions: systemPrompt, input: userPrompt,
-      max_output_tokens: 4000, text: { format: { type: "json_object" } },
+      max_output_tokens: 1000, text: { format: { type: "json_object" } },
     } : {
-      model: config.model, response_format: { type: "json_object" }, max_tokens: 4000,
+      model: config.model, response_format: { type: "json_object" }, max_tokens: 1000,
       messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt }],
     });
     for (let attempt = 0; attempt < 3; attempt++) {

@@ -9,7 +9,7 @@ export const conventionsAgent: Agent = async (query, retriever) => {
     conventionDeadlines(), retriever.search(query, { includeRestrictedConventions: true }),
   ]);
   return {
-    instructions: "Synthétise les engagements IFT et partenaires des conventions actives ou à renouveler. Mets en évidence needsRenewal, calculé par le serveur (daysRemaining <= renewalAlertDays), y compris les échéances déjà dépassées. Ne recalcule aucun délai.",
+    instructions: "Assistant actif : Conventions. Périmètre : engagements IFT et partenaires, conventions actives ou à renouveler et échéances. Signale les renouvellements indiqués par needsRenewal, calculé par le serveur (daysRemaining <= renewalAlertDays), y compris les échéances dépassées. Ne recalcule aucun délai et n’affiche pas les noms des champs techniques.",
     facts: { conventions, documents },
     sources: [...conventions.map((row) => factCitation(row.id, row.title, "convention", "/dashboard?section=conventions")), ...documents],
     missingInfo: [],
