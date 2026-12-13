@@ -2,19 +2,19 @@
 
 Institut Français du Togo × Les Pros de la Tech — Deadline : 15 déc. 2026.
 Une case cochée exige une preuve reproductible ; ce document n'atteste pas la conformité juridique.
+Preuves disponibles : 44 tests unitaires locaux réussis, TypeScript et ESLint sans erreur ; recette HTTP ciblée du 13/12/2026 ; confirmation manuelle du porteur du projet sur la page Agents IA en production. Aucun nouvel appel au LLM n’a été effectué pour cette mise à jour documentaire. Les cases cochées ci-dessous sont limitées au périmètre décrit ; elles ne valent pas audit exhaustif.
 
 ## Étape 1 — Socle technique et sécurité
 Critère : Réalisation technique — 20 pts.
 - [x] Next.js 16 App Router, TypeScript strict, Tailwind v4 ; compilation sans erreur (TypeScript, ESLint, tests et build locaux du 13/12/2026).
-- [ ] Neon Postgres + Drizzle ORM, driver HTTP exclusif, secrets hors Git.
+- [x] Neon Postgres + Drizzle ORM, driver HTTP exclusif, secrets hors Git (configuration du dépôt et recette de connexion ; seul `.env.example` fictif est suivi).
 - [ ] Activer `CREATE EXTENSION IF NOT EXISTS vector;` sur la cible autorisée avant les tables.
 - [ ] Générer et relire les migrations SQL ; tester les contraintes sur une branche dédiée.
 - [ ] Better Auth : adaptateur Drizzle, champs supplémentaires non modifiables par le client,
   cookies sécurisés, limitation des tentatives et protection des mutations.
 - [x] Contrôles serveur des rôles `admin_institut`, `responsable_communaute`, `visiteur_public` (`src/lib/auth-server.ts`, `src/app/dashboard/page.tsx` ; recette HTTP distincte ci-dessous).
 - [x] Responsable limité à sa communauté ; visiteur limité aux champs publics explicites (gardes serveur, `src/server/queries/dashboard.ts`, `src/app/page.tsx` ; preuve statique).
-- [ ] Conventions : refus serveur hors admin, y compris documents, exports, recherches,
-  caches, RAG et réponses IA ; stockage privé et liens temporaires autorisés.
+- [x] Conventions : gardes serveur hors admin, documents et actions IA refusés au Référent ; stockage privé et liens signés vérifiés par recette HTTP. Tests locaux des documents/RAG et cloisonnement ; ne vaut pas test distant exhaustif des exports, recherches et caches.
 - [x] Comptes jury 1-clic réservés à une démonstration isolée, désactivés en production (`src/server/actions/auth-actions.ts`).
 - [ ] Tester accès direct par identifiant, élévation de privilèges et absence de fuite inter-rôles.
 - [x] Recette HTTP ciblée du 13/12/2026 sur Vercel : connexions Admin/Référent, cookies Secure, fermeture des sessions ; refus Référent des pages Conventions/Agents IA/Audit (redirections React) et actions IA/documents de conventions (`FORBIDDEN`). Ne vaut pas recette exhaustive inter-communautés.
@@ -48,14 +48,15 @@ Critères : Pertinence — 20 pts ; Qualité de la solution — 20 pts.
 ## Étape 4 — Couche IA Phase 2
 Critère : Utilisation de l'IA — 20 pts.
 - [ ] Orchestrateur serveur + schémas Zod partagés + API LLM gratuite ; quotas et repli sans IA.
-- [ ] Quatre sous-agents : Communautés/CRM, Événements/Logistique, Conventions,
-  Mémoire/Bilans RAG `pgvector` (768 dimensions, modèle d'embedding compatible).
+- [x] Quatre assistants déployés : Communautés, Événements, Conventions, Mémoire & Impact ; interface et questions rapides dynamiques confirmées manuellement en production par le porteur du projet. Recherche RAG textuelle PostgreSQL actuelle, sans génération automatique d’embeddings.
+- [ ] Recherche vectorielle `pgvector` : embeddings 768 dimensions et modèle compatible à attester si exigés par le brief.
 - [ ] Brief Intelligent : synthèse contextualisée avec besoins, calendrier, risques et indicateurs.
 - [x] Trois garde-fous : sources citées, mention « À confirmer », validation humaine obligatoire
   avant toute écriture ; aucune mutation autonome de l'IA (`src/server/ai/generation.ts`, orchestrateur et tests).
-- [x] RAG : documents validés, filtrage des droits avant récupération, pas de conventions hors admin (`src/server/ai/retrieval.ts` et orchestrateur ; recette distante à effectuer).
+- [x] RAG : documents validés, filtrage des droits avant récupération, pas de conventions hors admin (`src/server/ai/retrieval.ts`, orchestrateur et tests locaux ; refus distant des actions IA au Référent vérifié).
 - [ ] Gérer sources supprimées/modifiées, embeddings manquants et injections dans les documents.
-- [ ] IA en production : les quatre agents retournent `AI_UNAVAILABLE` lors de la recette HTTP du 13/12/2026 ; diagnostiquer le fournisseur et refaire la recette avant validation. Renforcement local du prompt commun et test d’isolation RAG/pièces jointes, non déployés ; résistance du modèle aux injections non attestée.
+- [x] IA en production : erreur d’indisponibilité résolue et réponse avec sources confirmées manuellement par le porteur du projet sur https://ift-trame.vercel.app ; interface des quatre assistants et questions rapides dynamiques en ligne. Cette confirmation ne constitue pas une recette fonctionnelle exhaustive des quatre domaines.
+- [x] Prompt renforcé et tests d’isolation RAG/pièces jointes publiés ; réponses concises demandées, citations structurées et plafond de 1 000 tokens testés hors ligne dans les deux formats d’API. Résistance réelle du modèle aux injections non certifiée.
 
 ## Étape 5 — Ergonomie et livrables
 Critère : Présentation & Pitch — 20 pts. Total jury : 100 pts.
@@ -64,8 +65,9 @@ Critère : Présentation & Pitch — 20 pts. Total jury : 100 pts.
 - [ ] Tester faible débit à Lomé, clavier, lecteurs d'écran, safe-area et petits écrans.
 - [x] README complet : installation, variables, schéma, seed, sécurité et limites connues (liens vers guides de déploiement, administration et conformité).
 - [x] Procédure pas-à-pas Vercel / Neon documentée dans `docs/deploiement-vercel.md` : variables, base, stockage privé, comptes et recette.
-- [ ] Procédure de déploiement IFT-TRAME vérifiée sur sa cible réelle ; migrations, secrets et sauvegardes (exécution distante non attestée).
-- [x] URL Vercel HTTPS en ligne : https://ift-trame.vercel.app ; vitrine et portail HTTP 200 le 13/12/2026, dashboard anonyme redirigé vers `/ift-trame`. Identité exacte du commit déployé à confirmer séparément.
+- [x] Déploiement Vercel accessible et recette ciblée exécutée sur la cible réelle : connexions, rôles et stockage privé ; page Agents IA actualisée confirmée manuellement par le porteur du projet.
+- [ ] Faire valider la politique de sauvegardes automatisées et tester la restauration ; attester la procédure de migrations de production avec l’Institut.
+- [x] URL Vercel HTTPS en ligne : https://ift-trame.vercel.app ; vitrine et portail HTTP 200 le 13/12/2026, dashboard anonyme redirigé vers `/ift-trame`. Mise en ligne de l’interface Agents IA actualisée confirmée par le porteur du projet ; identité exacte du commit déployé non vérifiée automatiquement.
 - [x] Connexions Admin Institut et Référent communauté vérifiées le 13/12/2026 après rotation distincte et révocation de huit anciennes sessions ; Visiteur public anonyme sur `/`, sans espace interne. Accès à transmettre confidentiellement au jury, jamais dans Git ou la vidéo ; connexion du compte visiteur non testée.
 - [x] Guide rapide Admin Institut : connexion, communautés/référents, programmation, conventions/alertes, bilans/validation RAG, export et quatre assistants IA (`docs/guide-admin.md`).
 - [ ] Vidéo de démonstration 3–5 min : contexte, trois rôles, conflit salle, alerte convention, bilan, Brief Intelligent (vidéo et lien jury à fournir).

@@ -17,7 +17,7 @@ Application : <https://ift-trame.vercel.app>. Le **Visiteur public accède anony
 
 Recette HTTP du 13/12/2026 : les deux connexions et les pages Admin fonctionnent ; le Référent est refusé sur Conventions, Agents IA et Audit ainsi que sur les actions IA et documents de conventions. L’accès anonyme au dashboard redirige vers le portail. Un PDF fictif envoyé par l’Admin a été accepté et lu par URL signée ; l’upload convention est refusé en anonyme (401) et au Référent (403). Le fichier de recette non rattaché est conservé dans le stockage privé ; aucun registre métier n’a été créé. Les sessions de recette ont été fermées. Ces contrôles HTTP ne remplacent pas une recette visuelle complète ni les tests de fuite entre toutes les communautés.
 
-**Réserve de production : les quatre assistants retournent actuellement `AI_UNAVAILABLE`.** Vérifier les paramètres fournisseur `LLM_*`, l’accès réseau, les quotas et la compatibilité des réponses ; aucune cause précise n’est attestée. Le renforcement local du prompt commun (RAG/pièces jointes non fiables et refus de divulgation des instructions internes) doit être validé puis déployé séparément ; un prompt ne garantit pas à lui seul l’absence d’injection.
+Les quatre assistants IA sont déployés sur Vercel : questions rapides par domaine, citations vérifiables, confirmation humaine obligatoire et contrôles de cloisonnement des données côté serveur. Vérification manuelle en production confirmée par le porteur du projet : interface des quatre assistants et questions rapides dynamiques en ligne, réponse avec sources et erreur d’indisponibilité résolue. Les protections du prompt sont publiées ; elles ne garantissent pas à elles seules l’absence d’injection.
 
 ## Stack technique
 
@@ -28,7 +28,8 @@ Next.js 16 App Router, React, TypeScript strict, Tailwind CSS v4, Neon PostgreSQ
 - [Déploiement pas-à-pas sur Vercel et configuration Neon](docs/deploiement-vercel.md).
 - [Guide rapide Admin Institut](docs/guide-admin.md) : connexion, communautés, événements, bilans, conventions, export et quatre assistants IA.
 - [Audit comparatif du brief officiel](docs/conformite-brief.md) : preuves, limites réglementaires et faible débit.
-- [Recette et livrables restant à attester](CHECKLIST.md) : URL et connexions Admin/Référent vérifiées ; IA, recette complète et vidéo de 3 à 5 minutes restent à valider.
+- [Recette et livrables jury](CHECKLIST.md) : accès, stockage privé et assistants IA vérifiés en production selon les preuves indiquées ; vidéo et validations institutionnelles ou exhaustives encore à finaliser.
+- Vidéo de démonstration (3 à 5 min) : *lien ajouté avant soumission finale*.
 
 ## Données personnelles et information
 
@@ -98,6 +99,6 @@ Les autorisations sont vérifiées côté serveur. Les conventions et leurs docu
 
 Les routes d’authentification ont une limitation en mémoire : une protection partagée reste nécessaire en déploiement multi-instance. La FIFO IA est également locale au processus. Le RAG utilise actuellement la recherche textuelle PostgreSQL ; les embeddings ne sont pas générés automatiquement. Vérifier les conditions d’hébergement et de rétention du fournisseur IA avant de lui transmettre des données internes.
 
-Les comptes de démonstration sont réservés à un environnement isolé. Aucun mot de passe n’est livré dans le dépôt ; le provisionnement des comptes de production est à organiser avec l’Institut. Les procédures d’exploitation et la recette de déploiement restent à valider sur la cible réelle.
+Les comptes de démonstration sont réservés à un environnement isolé. Aucun mot de passe n’est livré dans le dépôt ; les comptes jury distincts ont été vérifiés en production et leurs accès sont transmis confidentiellement. Le provisionnement pérenne reste à organiser avec l’Institut. La politique de sauvegardes automatisées et de restauration, la validation juridique finale et l’audit complet d’accessibilité et de fonctionnement à faible débit restent à attester.
 
 Voir [`src/server/README.md`](src/server/README.md), [`src/db/README.md`](src/db/README.md) et [`CHECKLIST.md`](CHECKLIST.md).
