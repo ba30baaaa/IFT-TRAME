@@ -13,7 +13,22 @@ Le portail interne est accessible sur `/ift-trame`, puis `/dashboard` selon les 
 
 ## Stack technique
 
-Next.js 16 App Router, React, TypeScript strict, Tailwind CSS v4, Neon PostgreSQL avec Drizzle ORM et driver HTTP, Better Auth, Neon Object Storage privé, Recharts et Lucide. L’IA utilise un fournisseur compatible avec les API Chat Completions ou Responses.
+Next.js 16 App Router, React, TypeScript strict, Tailwind CSS v4, Neon PostgreSQL avec Drizzle ORM et driver HTTP, Better Auth, Neon Object Storage privé et Lucide. Les graphiques actuels sont en SVG ; Recharts est installé mais non importé dans `src/`. L’IA utilise un fournisseur compatible avec les API Chat Completions ou Responses.
+
+## Guides et livrables jury
+
+- [Déploiement pas-à-pas sur Vercel et configuration Neon](docs/deploiement-vercel.md).
+- [Guide rapide Admin Institut](docs/guide-admin.md) : connexion, communautés, événements, bilans, conventions, export et quatre assistants IA.
+- [Audit comparatif du brief officiel](docs/conformite-brief.md) : preuves, limites réglementaires et faible débit.
+- [Recette et livrables restant à attester](CHECKLIST.md) : URL Vercel, comptes de test et vidéo de 3 à 5 minutes non attestés dans le dépôt.
+
+## Données personnelles et information
+
+Le RGPD selon son applicabilité et la loi togolaise n° 2019-014 constituent le cadre à examiner avec l’Institut ; ce dépôt ne certifie pas la conformité juridique. La notice « Confidentialité & Données » du pied de page les cite déjà et indique comment demander accès ou rectification à l’accueil de l’IFT.
+
+Les projections publiques excluent les contacts privés des référents ; un contact public distinct est facultatif. Les bilans utilisent des nombres agrégés, sans registre nominatif des participants. Ne saisir ni données sensibles ni noms de participants dans les textes libres ou fichiers ; leur contenu n’est pas automatiquement anonymisé. Les champs de compte et de référent restent des données personnelles nécessaires à justifier, et les petits effectifs peuvent rester identifiants.
+
+Le bandeau cookies enregistre un choix local d’information, pas un consentement aux traitements métier. Aucun traceur facultatif n’est activé. Les champs `consentGiven` / `consentDate` sont protégés et cohérents en base, mais **aucun parcours dédié de recueil, preuve et retrait du consentement métier n’est implémenté**. Lorsqu’un traitement exige ce consentement, ne pas l’activer avant ce parcours. L’Institut doit préciser les bases légales, finalités, durées, droits, sous-traitants, transferts et mesures pour les mineurs avant l’utilisation de données réelles ; voir [les réserves détaillées](docs/conformite-brief.md).
 
 ## Installation locale
 
