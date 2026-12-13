@@ -34,3 +34,9 @@ test("les fichiers vides, trop volumineux ou non autorisés sont refusés", () =
   assert.equal(uploadFileSchema.safeParse(new File([new Uint8Array(MAX_UPLOAD_BYTES + 1)], "grand.pdf", { type: "application/pdf" })).success, false);
   assert.equal(uploadFileSchema.safeParse(new File([new Uint8Array(MAX_UPLOAD_BYTES)], "limite.pdf", { type: "application/pdf" })).success, true);
 });
+
+test("le plafond de 4 Mo conserve une marge pour le multipart sur Vercel", () => {
+  assert.equal(MAX_UPLOAD_BYTES, 4 * 1024 * 1024);
+  assert.ok(MAX_UPLOAD_BYTES + 64 * 1024 < 4_500_000);
+  assert.equal(uploadFileSchema.safeParse(new File([new Uint8Array(5 * 1024 * 1024)], "ancien-plafond.pdf", { type: "application/pdf" })).success, false);
+});

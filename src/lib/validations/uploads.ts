@@ -24,7 +24,7 @@ export function permittedUploadType(context: UploadContext, mime: string) {
   return ["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(mime);
 }
 
-export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 export const uploadFileSchema = z.file().min(1).max(MAX_UPLOAD_BYTES).mime([
   "image/jpeg", "image/png", "image/webp", "application/pdf",
 ]);

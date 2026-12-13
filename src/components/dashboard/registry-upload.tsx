@@ -15,7 +15,7 @@ export function RegistryUpload({ label, context, value, initialUrl, onChange, on
   function upload(file?: File) {
     if (!file) return;
     setError("");
-    if (!uploadFileSchema.safeParse(file).success || !permittedUploadType(context, file.type)) { setError("Format non autorisé ou fichier supérieur à 5 Mio."); return; }
+    if (!uploadFileSchema.safeParse(file).success || !permittedUploadType(context, file.type)) { setError("Format non autorisé ou fichier supérieur à 4 Mo."); return; }
     const xhr = new XMLHttpRequest(); request.current = xhr;
     xhr.open("POST", "/api/uploads"); xhr.timeout = 120000;
     setProgress(0); onBusy(true);
@@ -31,7 +31,7 @@ export function RegistryUpload({ label, context, value, initialUrl, onChange, on
   }
   const url = preview ?? initialUrl;
   return <div className="min-w-0 space-y-3"><label className="block text-sm">{label}<input className="dash-input mt-2 text-base" type="file" disabled={progress !== null} accept={pdfOnly ? "application/pdf" : imageOnly ? "image/jpeg,image/png,image/webp" : "application/pdf,image/jpeg,image/png,image/webp"} onChange={(event) => { upload(event.target.files?.[0]); event.target.value = ""; }} /></label>
-    <p className="text-xs">{pdfOnly ? "PDF" : imageOnly ? "JPG, PNG, WebP" : "PDF, JPG, PNG, WebP"} · 5 Mio maximum</p>
+    <p className="text-xs">{pdfOnly ? "PDF" : imageOnly ? "JPG, PNG, WebP" : "PDF, JPG, PNG, WebP"} · 4 Mo maximum</p>
     {value && url && imageOnly && <Image unoptimized src={url} width={640} height={320} alt={label} className="max-h-48 w-full object-contain" />}
     {progress !== null && <label className="block text-sm" role="status">{progress === 100 ? "Vérification…" : `Envoi : ${progress} %`}<progress value={progress} max={100} className="w-full accent-[#1E4D6B]" /></label>}
     {value && <div className="flex flex-wrap items-center gap-3"><span className="min-w-0 break-all text-xs">Fichier associé</span><button className="dash-button" type="button" disabled={progress !== null} onClick={() => { onChange(null); setPreview(null); }}>Retirer</button></div>}

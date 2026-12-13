@@ -59,7 +59,7 @@ Critère : Présentation & Pitch — 20 pts. Total jury : 100 pts.
 - [ ] PWA installable légère ; manifest, icônes, HTTPS ; aucun cache hors-ligne de données privées.
 - [ ] Tester faible débit à Lomé, clavier, lecteurs d'écran, safe-area et petits écrans.
 - [ ] README complet : installation, variables, schéma, seed, sécurité et limites connues.
-- [ ] Procédure de déploiement Altare vérifiée sur sa cible réelle ; migrations, secrets et sauvegardes.
+- [ ] Procédure de déploiement IFT-TRAME vérifiée sur sa cible réelle ; migrations, secrets et sauvegardes.
 - [ ] Guide administrateur IFT : communautés, programmation, conventions, bilans et validations IA.
 - [ ] Démo 3–5 min : contexte, trois rôles, conflit salle, alerte convention, bilan, Brief Intelligent.
 - [ ] Répétition avant le 15 décembre 2026 ; accès jury vérifié sans exposer de données réelles.
