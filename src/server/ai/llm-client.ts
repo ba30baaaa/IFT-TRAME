@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { BusinessError } from "@/server/result";
 import { getLlmConfig } from "./config";
+import { httpFailure, llmFailure, transportFailure } from "./llm-errors";
 
 const completionSchema = z.object({
   choices: z.array(z.object({ message: z.object({ content: z.string() }) })).min(1),
@@ -35,7 +36,7 @@ function enqueue<T>(work: () => Promise<T>): Promise<T> {
 
 async function readBoundedResponse(response: Response): Promise<string> {
   const reader = response.body?.getReader();
-  if (!reader) throw new Error("body");
+  if (!reader) throw llmFailure("AI_RESPONSE_SIZE", "response_size");
   const decoder = new TextDecoder("utf-8", { fatal: true });
   let bytes = 0;
   let text = "";
@@ -45,13 +46,46 @@ async function readBoundedResponse(response: Response): Promise<string> {
       if (done) break;
       bytes += value.byteLength;
       if (bytes > MAX_RESPONSE_BYTES) {
-        await reader.cancel();
-        throw new Error("size");
+        await reader.cancel().catch(() => undefined);
+        throw llmFailure("AI_RESPONSE_SIZE", "response_size");
       }
-      text += decoder.decode(value, { stream: true });
+      try { text += decoder.decode(value, { stream: true }); }
+      catch { throw llmFailure("AI_BAD_ENVELOPE", "bad_envelope"); }
     }
-    return text + decoder.decode();
+    try { text += decoder.decode(); }
+    catch { throw llmFailure("AI_BAD_ENVELOPE", "bad_envelope"); }
+    if (!text.trim()) throw llmFailure("AI_RESPONSE_SIZE", "response_size");
+    return text;
   } finally { reader.releaseLock(); }
+}
+
+function parseModelResponse<T>(text: string, isResponses: boolean, schema: z.ZodType<T>): T {
+  let payload: unknown;
+  try { payload = JSON.parse(text); }
+  catch { throw llmFailure("AI_BAD_ENVELOPE", "bad_envelope"); }
+  let extracted: string;
+  if (isResponses) {
+    const parsed = responsesSchema.safeParse(payload);
+    if (!parsed.success) throw llmFailure("AI_BAD_ENVELOPE", "bad_envelope");
+    const fragments = parsed.data.output?.flatMap((item) => item.content ?? [])
+      .filter((item) => item.type === "output_text");
+    if (parsed.data.output_text === undefined && !fragments?.length) throw llmFailure("AI_BAD_ENVELOPE", "bad_envelope");
+    extracted = parsed.data.output_text || fragments?.map((item) => item.text ?? "").join("") || "";
+  } else {
+    const parsed = completionSchema.safeParse(payload);
+    if (!parsed.success) throw llmFailure("AI_BAD_ENVELOPE", "bad_envelope");
+    extracted = parsed.data.choices[0].message.content;
+  }
+  if (!extracted.trim()) throw llmFailure("AI_RESPONSE_SIZE", "response_size");
+  // Un seul bloc englobant, sans supprimer du texte ou des balises internes au JSON.
+  const trimmed = extracted.trim();
+  const fenced = /^```(?:json)?[\t ]*\r?\n([\s\S]*?)\r?\n```$/i.exec(trimmed);
+  let value: unknown;
+  try { value = JSON.parse(fenced ? fenced[1].trim() : trimmed); }
+  catch { throw llmFailure("AI_BAD_JSON", "bad_json"); }
+  const validated = schema.safeParse(value);
+  if (!validated.success) throw llmFailure("AI_SCHEMA_MISMATCH", "schema_mismatch");
+  return validated.data;
 }
 
 function retryDelay(header: string | null, attempt: number): number {
@@ -67,53 +101,48 @@ function retryDelay(header: string | null, attempt: number): number {
 export async function completeJson<T>(instructions: string, evidence: unknown, schema: z.ZodType<T>): Promise<T> {
   const config = getLlmConfig();
   return enqueue(async () => {
-    try {
-      const systemPrompt = `${instructions}\nRéponds uniquement en JSON conforme à ce schéma : ${JSON.stringify(z.toJSONSchema(schema))}`;
-      const userPrompt = JSON.stringify(evidence);
-      const isResponses = config.apiFormat === "responses";
-      const body = JSON.stringify(isResponses ? {
-        model: config.model, instructions: systemPrompt, input: userPrompt,
-        max_output_tokens: 4000, text: { format: { type: "json_object" } },
-      } : {
-        model: config.model, response_format: { type: "json_object" }, max_tokens: 4000,
-        messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt }],
-      });
-      for (let attempt = 0; attempt < 3; attempt++) {
-        // Horloge monotone ; recontrôle après réveil pour ne jamais partir trop tôt.
-        while (performance.now() - lastStartedAt < config.minIntervalMs) {
-          await sleep(config.minIntervalMs - (performance.now() - lastStartedAt));
-        }
-        lastStartedAt = performance.now();
-        const response = await fetch(`${config.baseUrl}/${isResponses ? "responses" : "chat/completions"}`, {
+    const systemPrompt = `${instructions}\nRéponds uniquement en JSON conforme à ce schéma : ${JSON.stringify(z.toJSONSchema(schema))}`;
+    const userPrompt = JSON.stringify(evidence);
+    const isResponses = config.apiFormat === "responses";
+    const body = JSON.stringify(isResponses ? {
+      model: config.model, instructions: systemPrompt, input: userPrompt,
+      max_output_tokens: 4000, text: { format: { type: "json_object" } },
+    } : {
+      model: config.model, response_format: { type: "json_object" }, max_tokens: 4000,
+      messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt }],
+    });
+    for (let attempt = 0; attempt < 3; attempt++) {
+      // Horloge monotone ; recontrôle après réveil pour ne jamais partir trop tôt.
+      while (performance.now() - lastStartedAt < config.minIntervalMs) {
+        await sleep(config.minIntervalMs - (performance.now() - lastStartedAt));
+      }
+      lastStartedAt = performance.now();
+      const signal = AbortSignal.timeout(config.timeoutMs);
+      let response: Response;
+      try {
+        response = await fetch(`${config.baseUrl}/${isResponses ? "responses" : "chat/completions"}`, {
           method: "POST", cache: "no-store", redirect: "error",
-          signal: AbortSignal.timeout(config.timeoutMs),
+          signal,
           headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json" }, body,
         });
-        if (!response.ok) {
-          const delay = retryDelay(response.headers.get("Retry-After"), attempt);
-          await response.body?.cancel();
-          if (attempt < 2 && [429, 502, 503, 504].includes(response.status)) {
-            await sleep(delay);
-            continue;
-          }
-          throw new Error("provider");
+      } catch (error: unknown) { throw transportFailure(error, signal); }
+      if (!response.ok) {
+        const delay = retryDelay(response.headers.get("Retry-After"), attempt);
+        await response.body?.cancel().catch(() => undefined);
+        if (attempt < 2 && [429, 502, 503, 504].includes(response.status)) {
+          await sleep(delay);
+          continue;
         }
-        const text = await readBoundedResponse(response);
-        const payload: unknown = JSON.parse(text);
-        let extracted: string;
-        if (isResponses) {
-          const parsed = responsesSchema.parse(payload);
-          extracted = parsed.output_text || parsed.output?.flatMap((item) => item.content ?? [])
-            .filter((item) => item.type === "output_text").map((item) => item.text ?? "").join("") || "";
-        } else {
-          extracted = completionSchema.parse(payload).choices[0].message.content;
-        }
-        return schema.parse(JSON.parse(extracted));
+        throw httpFailure(response.status);
       }
-      throw new Error("attempts");
-    } catch {
-      // Ni corps fournisseur, ni URL, ni jeton, ni preuves dans les erreurs.
-      throw new BusinessError("AI_UNAVAILABLE", "Réponse IA indisponible ou invalide. Réessayez ultérieurement.");
+      let text: string;
+      try { text = await readBoundedResponse(response); }
+      catch (error: unknown) {
+        if (error instanceof BusinessError) throw error;
+        throw transportFailure(error, signal);
+      }
+      return parseModelResponse(text, isResponses, schema);
     }
+    throw llmFailure("AI_PROVIDER_ERROR", "bad_envelope");
   });
 }

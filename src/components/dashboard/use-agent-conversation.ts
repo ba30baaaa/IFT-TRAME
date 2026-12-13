@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { aiRequestSchema } from "@/lib/validations/ai";
+import { agentErrorMessage } from "@/lib/ai-errors";
 import { runAiAgent } from "@/server/ai/orchestrator";
 import type { AgentAttachment } from "./agent-composer";
 import type { AgentKind, AgentTurn } from "./agent-drawer";
@@ -23,7 +24,7 @@ export function useAgentConversation() {
     setTurns((previous) => [...previous, { id, agent, question, attachments }]);
     try {
       const result = await runAiAgent(input.data);
-      setTurns((previous) => previous.map((turn) => turn.id === id ? { ...turn, ...(result.ok ? { response: result.data } : { error: result.error.message }) } : turn));
+      setTurns((previous) => previous.map((turn) => turn.id === id ? { ...turn, ...(result.ok ? { response: result.data } : { error: agentErrorMessage(result.error) }) } : turn));
     } catch { setTurns((previous) => previous.map((turn) => turn.id === id ? { ...turn, error: "Connexion interrompue. Vous pouvez réessayer sans perdre le fil." } : turn)); }
     finally { busy.current = false; setPending(false); }
     return "ok";

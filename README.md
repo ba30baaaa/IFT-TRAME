@@ -11,6 +11,14 @@ Plateforme de pilotage événementiel, communautaire et d’impact de l’Instit
 
 Le portail interne est accessible sur `/ift-trame`, puis `/dashboard` selon les permissions du compte. Les statistiques comptent des participations, pas des personnes uniques.
 
+### Accès pour le jury
+
+Application : <https://ift-trame.vercel.app>. Le **Visiteur public accède anonymement à `/`**, sans compte ; il ne dispose pas d’espace interne. Les accès Admin Institut et Référent communauté sont transmis confidentiellement au jury dans le dossier de soumission, jamais dans ce dépôt ni dans la vidéo. Sur `/ift-trame`, choisir respectivement « Direction & Admin » ou « Référent Communauté ». La connexion rapide de démonstration reste désactivée sur Vercel.
+
+Recette HTTP du 13/12/2026 : les deux connexions et les pages Admin fonctionnent ; le Référent est refusé sur Conventions, Agents IA et Audit ainsi que sur les actions IA et documents de conventions. L’accès anonyme au dashboard redirige vers le portail. Un PDF fictif envoyé par l’Admin a été accepté et lu par URL signée ; l’upload convention est refusé en anonyme (401) et au Référent (403). Le fichier de recette non rattaché est conservé dans le stockage privé ; aucun registre métier n’a été créé. Les sessions de recette ont été fermées. Ces contrôles HTTP ne remplacent pas une recette visuelle complète ni les tests de fuite entre toutes les communautés.
+
+**Réserve de production : les quatre assistants retournent actuellement `AI_UNAVAILABLE`.** Vérifier les paramètres fournisseur `LLM_*`, l’accès réseau, les quotas et la compatibilité des réponses ; aucune cause précise n’est attestée. Le renforcement local du prompt commun (RAG/pièces jointes non fiables et refus de divulgation des instructions internes) doit être validé puis déployé séparément ; un prompt ne garantit pas à lui seul l’absence d’injection.
+
 ## Stack technique
 
 Next.js 16 App Router, React, TypeScript strict, Tailwind CSS v4, Neon PostgreSQL avec Drizzle ORM et driver HTTP, Better Auth, Neon Object Storage privé et Lucide. Les graphiques actuels sont en SVG ; Recharts est installé mais non importé dans `src/`. L’IA utilise un fournisseur compatible avec les API Chat Completions ou Responses.
@@ -20,7 +28,7 @@ Next.js 16 App Router, React, TypeScript strict, Tailwind CSS v4, Neon PostgreSQ
 - [Déploiement pas-à-pas sur Vercel et configuration Neon](docs/deploiement-vercel.md).
 - [Guide rapide Admin Institut](docs/guide-admin.md) : connexion, communautés, événements, bilans, conventions, export et quatre assistants IA.
 - [Audit comparatif du brief officiel](docs/conformite-brief.md) : preuves, limites réglementaires et faible débit.
-- [Recette et livrables restant à attester](CHECKLIST.md) : URL Vercel, comptes de test et vidéo de 3 à 5 minutes non attestés dans le dépôt.
+- [Recette et livrables restant à attester](CHECKLIST.md) : URL et connexions Admin/Référent vérifiées ; IA, recette complète et vidéo de 3 à 5 minutes restent à valider.
 
 ## Données personnelles et information
 

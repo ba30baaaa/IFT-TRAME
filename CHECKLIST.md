@@ -17,6 +17,8 @@ Critère : Réalisation technique — 20 pts.
   caches, RAG et réponses IA ; stockage privé et liens temporaires autorisés.
 - [x] Comptes jury 1-clic réservés à une démonstration isolée, désactivés en production (`src/server/actions/auth-actions.ts`).
 - [ ] Tester accès direct par identifiant, élévation de privilèges et absence de fuite inter-rôles.
+- [x] Recette HTTP ciblée du 13/12/2026 sur Vercel : connexions Admin/Référent, cookies Secure, fermeture des sessions ; refus Référent des pages Conventions/Agents IA/Audit (redirections React) et actions IA/documents de conventions (`FORBIDDEN`). Ne vaut pas recette exhaustive inter-communautés.
+- [x] Upload convention : PDF fictif Admin accepté (201), URL signée lisible (200), refus anonyme (401) et Référent (403). Fichier de recette privé non rattaché conservé ; expiration effective et taille frontière restent à tester.
 - [ ] Seed idempotent : 3 comptes, 5 communautés, 6 événements, 3 conventions, 3 bilans.
 
 ## Étape 2 — Modules métier Phase 1
@@ -53,6 +55,7 @@ Critère : Utilisation de l'IA — 20 pts.
   avant toute écriture ; aucune mutation autonome de l'IA (`src/server/ai/generation.ts`, orchestrateur et tests).
 - [x] RAG : documents validés, filtrage des droits avant récupération, pas de conventions hors admin (`src/server/ai/retrieval.ts` et orchestrateur ; recette distante à effectuer).
 - [ ] Gérer sources supprimées/modifiées, embeddings manquants et injections dans les documents.
+- [ ] IA en production : les quatre agents retournent `AI_UNAVAILABLE` lors de la recette HTTP du 13/12/2026 ; diagnostiquer le fournisseur et refaire la recette avant validation. Renforcement local du prompt commun et test d’isolation RAG/pièces jointes, non déployés ; résistance du modèle aux injections non attestée.
 
 ## Étape 5 — Ergonomie et livrables
 Critère : Présentation & Pitch — 20 pts. Total jury : 100 pts.
@@ -62,8 +65,8 @@ Critère : Présentation & Pitch — 20 pts. Total jury : 100 pts.
 - [x] README complet : installation, variables, schéma, seed, sécurité et limites connues (liens vers guides de déploiement, administration et conformité).
 - [x] Procédure pas-à-pas Vercel / Neon documentée dans `docs/deploiement-vercel.md` : variables, base, stockage privé, comptes et recette.
 - [ ] Procédure de déploiement IFT-TRAME vérifiée sur sa cible réelle ; migrations, secrets et sauvegardes (exécution distante non attestée).
-- [ ] URL Vercel HTTPS en ligne : à fournir avec commit déployé, date et résultats de recette.
-- [ ] Comptes de test en production pour les trois rôles : provisionnement et connexion à vérifier ; accès à transmettre hors Git, jamais dans la vidéo.
+- [x] URL Vercel HTTPS en ligne : https://ift-trame.vercel.app ; vitrine et portail HTTP 200 le 13/12/2026, dashboard anonyme redirigé vers `/ift-trame`. Identité exacte du commit déployé à confirmer séparément.
+- [x] Connexions Admin Institut et Référent communauté vérifiées le 13/12/2026 après rotation distincte et révocation de huit anciennes sessions ; Visiteur public anonyme sur `/`, sans espace interne. Accès à transmettre confidentiellement au jury, jamais dans Git ou la vidéo ; connexion du compte visiteur non testée.
 - [x] Guide rapide Admin Institut : connexion, communautés/référents, programmation, conventions/alertes, bilans/validation RAG, export et quatre assistants IA (`docs/guide-admin.md`).
 - [ ] Vidéo de démonstration 3–5 min : contexte, trois rôles, conflit salle, alerte convention, bilan, Brief Intelligent (vidéo et lien jury à fournir).
 - [ ] Répétition avant le 15 décembre 2026 ; accès jury vérifié sans exposer de données réelles.
